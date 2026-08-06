@@ -51,7 +51,7 @@ function showTypingIndicator() {
   wrapper.className = 'message-wrapper bot';
   wrapper.id = indicatorId;
   wrapper.innerHTML = `
-    <div class="sender-name">GTS Assistant</div>
+    <div class="sender-name">Notion Assistant</div>
     <div class="typing-indicator">
       <span></span><span></span><span></span>
     </div>
@@ -88,7 +88,7 @@ async function sendMessage() {
 
     const data = await response.json();
     removeTypingIndicator(indicatorId);
-    addMessage("GTS Assistant", data.bot_response, "bot");
+    addMessage("Notion Assistant", data.bot_response, "bot");
   } catch (e) {
     removeTypingIndicator(indicatorId);
     addMessage("System", "Could not connect to the server.", "bot");
@@ -128,10 +128,56 @@ async function getChatHistory() {
 
     data.chat_history.forEach(chat => {
         const type = chat.type.trim() === "user" ? "user" : "bot";
-        const sender = type === "user" ? "You" : "GTS Assistant";
+        const sender = type === "user" ? "You" : "Notion Assistant";
         addMessage(sender, chat.chat, type);
     });
   } catch (e) {
     console.error("Could not load history", e);
+  }
+}
+
+async function connectNotion() {
+  const linkInput = document.getElementById("notionLinkInput");
+  const link = linkInput.value.trim();
+  if (!link) return;
+
+  const btn = document.getElementById("notionSubmit");
+  const status = document.getElementById("notionStatus");
+  const userId = localStorage.getItem("userId");
+
+  btn.innerText = "Connecting...";
+  btn.disabled = true;
+  status.innerText = "";
+  status.style.color = "var(--text-muted)";
+
+  try {
+    const res = await fetch(`http://127.0.0.1:8000/users/${userId}/integrations/notion`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link })
+    });
+    
+    const data = await res.json();
+    if (res.ok) {
+      status.innerText = "Successfully connected and ingested into RAG!";
+      status.style.color = "#10b981"; // green
+      linkInput.value = "";
+      setTimeout(() => {
+        document.getElementById('notionModal').style.display = 'none';
+        btn.innerText = "Connect";
+        btn.disabled = false;
+        status.innerText = "";
+      }, 2000);
+    } else {
+      status.innerText = data.detail || "Failed to connect.";
+      status.style.color = "#ef4444"; // red
+      btn.innerText = "Connect";
+      btn.disabled = false;
+    }
+  } catch (e) {
+    status.innerText = "Network error. Make sure the server is running.";
+    status.style.color = "#ef4444";
+    btn.innerText = "Connect";
+    btn.disabled = false;
   }
 }

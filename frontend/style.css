@@ -254,3 +254,57 @@ button:active {
   0%, 80%, 100% { transform: scale(0); }
   40% { transform: scale(1); }
 }
+
+/* Modal styles */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--bg-gradient);
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  width: 90%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal-actions button {
+  width: auto;
+  padding: 10px 20px;
+}
+
+.modal-actions button:first-child {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+}
+
+.status {
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+#connectNotionBtn {
+    background: #10b981;
+}

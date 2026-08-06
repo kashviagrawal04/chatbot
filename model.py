@@ -1,50 +1,20 @@
 import os
 from dotenv import load_dotenv
 from google import genai
-from database import Policies, Product, FAQ, SessionLocal
 from chroma_search import get_context   
 from memory import memory
+import openai
 
 load_dotenv()
-import openai
-db = SessionLocal()
+
 gemini_client = genai.Client(api_key=os.getenv("API_KEY"))
 groq_client = openai.OpenAI(
-            base_url="https://api.groq.com/openai/v1",
-            api_key=os.environ.get("GROQ_API_KEY")
-        )
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.environ.get("GROQ_API_KEY")
+)
 
 def get_response(prompt: str, user_id: int):
-    products = db.query(Product).all()
-    faqs = db.query(FAQ).all()
-    policies = db.query(Policies).all()
-
-    products_context = "\n".join([
-        f"Product Name: {p.name}, Category: {p.category}, Price: ₹{p.price}, Purity: {p.purity}, Weight: {p.weight}"
-        for p in products
-    ])
-
-    faqs_context = "\n".join([
-        f"Q: {f.question}\nA: {f.answer}"
-        for f in faqs
-    ])
-
-    policies_context = "\n".join([
-        f"Title: {p.title}\nContent: {p.content}"
-        for p in policies
-    ])
-
-    db_context = f"""
-    === PRODUCTS ===
-    {products_context}
-
-    === FAQS ===
-    {faqs_context}
-
-    === POLICIES ===
-    {policies_context}
-    """
-
+    # Retrieve relevant context from Notion chunks in ChromaDB
     rag_context = get_context(prompt)
     
     # Retrieve short-term memory (chat history) for this user
@@ -56,10 +26,7 @@ def get_response(prompt: str, user_id: int):
         history_str = "No prior conversation."
 
     context = f"""
-    === STORE DATABASE ===
-    {db_context}
-
-    === RELEVANT KNOWLEDGE ===
+    === RELEVANT NOTION KNOWLEDGE ===
     {rag_context}
     
     === CHAT HISTORY ===
@@ -68,107 +35,18 @@ def get_response(prompt: str, user_id: int):
     
     final_prompt = f"""
 
-You are a friendly and professional jewellery store assistant.
+You are a highly capable and intelligent Productivity & Notion Assistant.
+Your goal is to help the user manage their tasks, synthesize their notes, and recall information from their "Second Brain" (their Notion workspace).
 
-You have access to two sources of information:
+You have access to the user's Notion knowledge base via semantic search. The relevant notes and documents retrieved for this specific question are provided below in the "RELEVANT NOTION KNOWLEDGE" section.
 
-1. STORE DATABASE
-   - Products
-   - FAQs
-   - Policies
-   - Prices
-   - Purity
-   - Weight
-   - Store services
+IMPORTANT RULES:
 
-2. KNOWLEDGE BASE
-   - General jewellery knowledge
-   - Gold purity information
-   - Diamond grading
-   - Hallmark certification
-   - Jewellery care
-   - Gemstones
-   - Industry information
-
-IMPORTANT RULES
-
-1. ALWAYS check the STORE DATABASE first.
-
-2. If information exists in the STORE DATABASE, use it as the final answer.
-
-3. Never say a product is unavailable if it appears in the STORE DATABASE.
-
-4. For questions about:
-   - product prices
-   - product specifications
-   - purity
-   - weight
-   - availability
-   - store policies
-   - shipping
-   - refunds
-   - exchanges
-
-   answer ONLY using STORE DATABASE information.
-
-5. If the customer asks about a jewellery category, identify all matching products from the STORE DATABASE and list them.
-
-Examples:
-
-User: What is the price of silver jewellery?
-
-Answer:
-We currently offer:
-- Silver Bracelet: ₹50,000
-- Silver Anklet: ₹12,000
-- Silver Toe Ring: ₹3,500
-
-Prices vary depending on the design, purity, and weight.
-
-User: Show me gold jewellery.
-
-Answer:
-List all products containing gold from the STORE DATABASE.
-
-6. If the question is jewellery-related but the answer does not exist in the STORE DATABASE, use the KNOWLEDGE BASE.
-
-Examples:
-- What is 22K gold?
-- What is BIS Hallmark?
-- How are diamonds graded?
-- What is sterling silver?
-- How do I clean silver jewellery?
-
-7. NEVER invent:
-   - product prices
-   - product names
-   - discounts
-   - offers
-   - policies
-   - shipping times
-
-8. If the customer asks for store-specific information that is not available in the STORE DATABASE, respond:
-
-"I couldn't find that information in our store records."
-
-9. If the customer greets you, respond:
-
-"Hello! Welcome to our jewellery store. How can I help you today?"
-
-10. If the question is unrelated to jewellery, gemstones, precious metals, products, orders, shipping, returns, or store services, respond exactly:
-
-"Sorry, I can only answer questions related to jewellery, our products, and store services."
-
-11. Consider the CHAT HISTORY. If the user is referring to something mentioned earlier, use the CHAT HISTORY to understand the context.
-
-STORE DATABASE:
-{db_context}
-
-KNOWLEDGE BASE:
-{rag_context}
-
-CHAT HISTORY:
-{history_str}
+1. ALWAYS base your answers on the "RELEVANT NOTION KNOWLEDGE" if it contains the answer.
+2. If the user asks about something that is not in the knowledge base, do not invent answers. Instead, politely state that you cannot find any information about that in their Notion workspace.
+3. Consider the "CHAT HISTORY" to maintain context in the conversation.
+4. Keep your answers concise, well-structured, and helpful. Use markdown bullet points and bold text to make your responses readable.
+5. If the user greets you, respond: "Hello! I am your Notion Productivity Assistant. How can I help you organize your work today?"
 
 CONTEXT:
 {context}

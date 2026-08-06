@@ -7,7 +7,7 @@ sentence_transformer_ef = embedding_functions.SentenceTransformerEmbeddingFuncti
 client = chromadb.PersistentClient(path="./chroma_db")
 
 collection = client.get_collection(
-    name="jewellery_collection",
+    name="notion_collection",
     embedding_function=sentence_transformer_ef
 )
 

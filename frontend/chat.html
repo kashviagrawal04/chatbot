@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTS Support - Chat</title>
+    <title>Notion Assistant - Chat</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body onload="getChatHistory()">
     <div class="container">
         <div class="header">
             <div class="status-dot"></div>
-            <h2>GTS Assistant</h2>
+            <h2>Notion Assistant</h2>
         </div>
         
         <div id="messages">
@@ -18,8 +18,23 @@
         </div>
         
         <div class="input-area">
-            <input type="text" id="prompt" placeholder="Message assistant..." onkeypress="handleKeyPress(event)">
+            <button id="connectNotionBtn" onclick="document.getElementById('notionModal').style.display='flex'">Connect</button>
+            <input type="text" id="prompt" placeholder="Ask about your notes or tasks..." onkeypress="handleKeyPress(event)">
             <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- Notion Integration Modal -->
+    <div id="notionModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Integrate Notion</h2>
+            <p>Paste a shared Notion page URL. Our RAG pipeline will ingest it!</p>
+            <input type="text" id="notionLinkInput" placeholder="https://www.notion.so/your-page-name-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+            <div class="modal-actions">
+                <button onclick="document.getElementById('notionModal').style.display='none'">Cancel</button>
+                <button id="notionSubmit" onclick="connectNotion()">Connect</button>
+            </div>
+            <p id="notionStatus" class="status"></p>
         </div>
     </div>
 
