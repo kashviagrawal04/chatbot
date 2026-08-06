@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+sqlalchemy
+chromadb
+google-generativeai
+openai
+redis
+sentence-transformers
+langchain-text-splitters
