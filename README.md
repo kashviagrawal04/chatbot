@@ -1,4 +1,4 @@
-# 📝 Lumen: Your Notion Assistant
+# 📝 Notion Assistant
 
 A highly advanced, production-ready **Retrieval-Augmented Generation (RAG)** chatbot built to serve as your personal task setup and productivity assistant. It natively integrates with Notion, leveraging a combination of short-term and long-term memory, semantic search, and dual-LLM fallback to provide lightning-fast, highly accurate responses based entirely on your connected notes.
 
